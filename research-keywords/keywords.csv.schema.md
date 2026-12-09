@@ -35,15 +35,16 @@ Malformed output fails the artifact.
 - `keyword` must be unique across all rows (no duplicates)
 - At least one row with `is_pillar=true` per `cluster`
 - At least 10 rows total (skills producing < 10 rows fail validation)
-- Keywords with `volume=0` (confirmed zero from paid tool) MUST be removed, not emitted
+- Remove keywords with confirmed `volume=0` in a supplied export. Leave unknown volume blank.
+- Provider source labels are accepted for historical or supplied data.
 
 ## Example (header + 3 rows)
 
 ```
 keyword,volume,kd,intent,priority,cluster,is_pillar,ai_overview_present,source,notes
-synthetic data,2400,42,research,target,synthetic_data,true,true,ahrefs,high GEO signal
-data labeling,1900,38,commercial,target,synthetic_data,false,true,ahrefs,
-vla model,320,12,research,easy_win,robotics_models,true,,serpapi,uncontested niche
+synthetic data,,,research,target,synthetic_data,true,true,autocomplete,observed AI Overview
+data labeling,,,commercial,target,synthetic_data,false,,competitor,
+vla model,,,research,easy_win,robotics_models,true,,autocomplete,uncontested niche
 ```
 
 ## Validation failure modes

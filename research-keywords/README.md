@@ -1,10 +1,6 @@
 # Research SEO/GEO Keywords
 
-An agent skill that researches and delivers a prioritized keyword list for SEO and GEO — using web search and AI analysis instead of paid tools like Ahrefs or Semrush.
-
-**No Ahrefs. No Semrush required.**
-
-Uses web search, website crawling, and LLM analysis to find, cluster, and prioritize keywords — including a GEO dimension that traditional tools don't offer. Optionally supercharge research with SERP API scripts for real autocomplete, PAA, and SERP feature data.
+Researches and prioritizes SEO and GEO keywords using public search evidence and any exports you already have.
 
 ---
 
@@ -27,13 +23,13 @@ The skill is **interactive** — it asks you questions, researches, and delivers
 
 ---
 
-## The 4-Phase Process
+## Workflow
 
 ### Phase 1: Brand Intelligence
 The skill asks about your product, audience, and competitors. It visits your website and competitor sites to extract language, positioning, and content gaps.
 
 ### Phase 2: Keyword Discovery
-Researches keywords across 6 methods — no paid tools needed:
+Research keywords across six public sources and methods.
 
 | Method | What It Finds |
 |---|---|
@@ -44,33 +40,14 @@ Researches keywords across 6 methods — no paid tools needed:
 | Question & Problem Keywords | Problem-aware searches that lead to your product |
 | AI Citation Keywords (GEO) | Queries where AI generates answers and cites sources |
 
-### Phase 3: Keyword Analysis & Clustering
-Groups keywords into topic clusters, scores each on 3 dimensions:
-- **Relevance** to your product (1-5)
-- **GEO Opportunity** — will AI answer this and cite sources? (1-5)
-- **Business Value** — how close to conversion? (1-5)
+### Phase 3: Validation
+Check public demand signals and discard unsupported ideas. Use any existing local exports for numeric volume and difficulty.
 
-Flags quick wins: existing pages to optimize, weak competitor content, AI citation gaps.
+### Phase 4: Clustering and priority
+Group related terms by topic, choose a pillar for each group, and rank candidates using relevance and observed competition.
 
-### Phase 4: Deliverable
-Outputs a structured Markdown file with:
-- Prioritized topic clusters with pillar + supporting keywords
-- GEO-specific keyword table (highest AI citation potential)
-- Quick wins and competitor gaps
-- Full raw keyword list for reference
-- Content recommendations per cluster
-
----
-
-## What Makes This Different
-
-| Traditional Keyword Research | This Skill |
-|---|---|
-| Requires Ahrefs/Semrush ($99-449/mo) | Free — uses web search |
-| Focuses on search volume + difficulty | Adds GEO opportunity scoring |
-| Outputs a spreadsheet of keywords | Outputs clustered, actionable content plan |
-| Ignores AI citation potential | GEO is a first-class dimension |
-| Marketer language | Real user language from Reddit/communities |
+### Phase 5: CSV deliverable
+Return raw CSV using the exact [keyword schema](keywords.csv.schema.md). Keep unobserved numbers and AI Overview status empty.
 
 ---
 
@@ -83,117 +60,23 @@ The keyword deliverable feeds directly into:
 
 ---
 
-## SERP Scripts (Optional Power Tools)
+## Optional autocomplete helper
 
-The `scripts/` directory contains Node.js tools that pull real Google data to supercharge keyword research. These are optional — the skill works without them using Claude's web search, but they provide higher-volume, more precise data.
-
-### `keyword-explorer.mjs` — Keyword Discovery
-
-Pulls real Google autocomplete suggestions, People Also Ask questions, related searches, and detects SERP features (AI Overviews, Featured Snippets).
+The helper uses Node 18+ and Google's public autocomplete endpoint. Run it from the `research-keywords/` directory.
 
 ```bash
-# Free mode — no API key, autocomplete only
-node scripts/keyword-explorer.mjs --seeds "physical AI, DePAI" --free
-
-# Full mode with SerpAPI (free tier: 100 searches/month at serpapi.com)
-SERPAPI_KEY=xxx node scripts/keyword-explorer.mjs \
-  --seeds "physical AI, DePAI, decentralized robotics" \
-  --depth deep \
-  --out keywords.json
-
-# Quick scan for a single seed
-node scripts/keyword-explorer.mjs -s "machine economy" --free -d quick
+node scripts/keyword-explorer.mjs --seeds "physical AI, DePAI" --out keywords.json
 ```
 
-**Options:**
 | Flag | Description | Default |
 |---|---|---|
-| `--seeds, -s` | Comma-separated seed keywords (required) | — |
-| `--free` | Free mode: Google suggestions, no API key | auto if no key |
-| `--depth, -d` | `quick` / `normal` / `deep` | `normal` |
-| `--out, -o` | Output JSON file path | auto-generated |
+| `--seeds, -s` | Comma-separated seed keywords | Required |
+| `--depth, -d` | `quick`, `normal`, or `deep` | `normal` |
+| `--out, -o` | JSON file path | `keyword-explorer-<timestamp>.json` |
 | `--gl` | Country code | `us` |
 | `--hl` | Language code | `en` |
+| `--free` | Accepted for compatibility with existing commands | Always keyless |
 
-**What it outputs:**
-- All discovered keywords with source tags (autocomplete, PAA, related_search)
-- People Also Ask questions with snippets and sources
-- SERP feature detection per query (AI Overview, Featured Snippet, etc.)
-- Queries where AI Overviews appear (= high GEO opportunity)
+The JSON records the suggestion, source, autocomplete query, and seed. Use ordinary search results or the browser to inspect People Also Ask, competing pages, and AI Overviews. Leave evidence and metrics unavailable from those surfaces blank.
 
-### `serp-analyzer.mjs` — SERP Competition Analysis
-
-Takes a keyword list and checks who currently ranks, what SERP features appear, and where content gaps exist.
-
-```bash
-# Analyze keywords from explorer output
-SERPAPI_KEY=xxx node scripts/serp-analyzer.mjs \
-  --input keywords.json \
-  --top 20 \
-  --track "axisrobotics.ai,bittensor.com"
-
-# Analyze specific keywords
-SERPAPI_KEY=xxx node scripts/serp-analyzer.mjs \
-  --keywords "what is DePAI, physical AI companies, best AI robotics crypto" \
-  --track "axisrobotics.ai"
-```
-
-**Options:**
-| Flag | Description | Default |
-|---|---|---|
-| `--input, -i` | Path to keyword-explorer JSON output | — |
-| `--keywords, -k` | Comma-separated keywords to analyze | — |
-| `--top, -t` | How many keywords from input file | `10` |
-| `--track` | Comma-separated domains to track | — |
-| `--out, -o` | Output JSON file path | auto-generated |
-
-**What it outputs:**
-- Difficulty estimate per keyword (easy / medium / hard)
-- SERP features present (AI Overview, Featured Snippet, PAA, Knowledge Graph, etc.)
-- Which sources AI Overviews currently cite
-- Tracked domain presence/absence (find your content gaps)
-- Most frequent ranking domains (identify real competitors)
-- All PAA questions (content ideas)
-
-### Recommended Workflow
-
-```
-1. Run keyword-explorer with your seed keywords
-   → Get raw keyword list + PAA questions
-
-2. Feed output into serp-analyzer for top priority keywords
-   → Get competition data + SERP feature opportunities
-
-3. Run the /research-keywords skill with both outputs
-   → Get clustered, scored, actionable keyword plan
-```
-
-### Setup
-
-```bash
-# No dependencies needed — pure Node.js (v18+), zero npm install
-# Just need a SerpAPI key for full features (free at serpapi.com)
-export SERPAPI_KEY=your_key_here
-```
-
----
-
-## Example Output
-
-```
-## Priority Keyword Clusters
-
-### Cluster 1: Best AI Writing Tools — Priority: 14/15
-Pillar Keyword: best AI writing tools 2026
-Intent: Commercial Investigation
-GEO Opportunity: 5/5 — AI Overviews appear, comparison format
-Business Value: 5/5 — direct purchase intent
-Relevance: 4/5
-
-| Keyword | Intent | GEO Opp | Notes |
-|---|---|---|---|
-| best AI writing tools 2026 | Commercial | High | Pillar |
-| AI writing tool comparison | Commercial | High | Comparison table content |
-| is jasper AI worth it | Trust | High | PAA — address in FAQ |
-| AI content writer for blogs | Commercial | Medium | Use-case variant |
-```
+See the [schema example](keywords.csv.schema.md#example-header--3-rows) for the output layout.

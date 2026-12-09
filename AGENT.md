@@ -5,7 +5,7 @@ Skills for go-to-market engineering. Use them on real customers, improve them ba
 ## Workflow
 
 1. **`research-brand`** — URL → `brand_dna.md`
-2. **`research-keywords`** — SEO keywords (1-3 words), validated with Ahrefs/Semrush
+2. **`research-keywords`** — SEO keywords (1-3 words), validated with public search evidence and any supplied exports
 3. **`reddit-opportunity-research`** — Reddit pain points, target subreddits, and promotable discussion opportunities from Brand DNA
 4. **`geo-content-research`** — GEO prompt targets (Buy/Solve/Learn) for AI citations
 5. **`write-seo-geo-content`** — Product-led SEO and GEO content pages
@@ -35,6 +35,7 @@ Gitignored. Customer work goes here: `workspace/<customer-name>/`. Store `brand_
 - GEO prompts: full questions (5-15+ words). Not SEO keywords.
 - Reddit opportunity output: ranked subreddit + thread patterns, not generic channel advice.
 - No fabricated data — every stat needs a source.
+- Use the agent's existing public web tools and local files. Use the bundled Node crawler for website audits and leave unavailable metrics blank.
 - Skills improve by doing real customer work, not theorizing.
 
 ## Platform Note

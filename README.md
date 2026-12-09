@@ -72,11 +72,10 @@ flowchart TD
 
 ## Quickstart
 
-Clone the repo, then symlink the skills you want into your agent's skill directory.
+From a checkout of this branch, symlink the skills you want into your agent's skill directory.
 
 ```bash
-git clone https://github.com/onvoyage-ai/gtm-engineer-skills.git
-cd gtm-engineer-skills
+cd /path/to/gtm-engineer-skills
 ```
 
 ### Codex
@@ -100,6 +99,8 @@ ln -s "$PWD/audit-website-aeo" ~/.claude/skills/audit-website-aeo
 ```
 
 Each skill folder contains a `SKILL.md` file and, when useful, a README, examples, scripts, or schemas.
+
+This branch runs on local files, a standard Node 18+ runtime, and the agent's existing public web tools. Website audits use the bundled crawler. Keyword research accepts exports you already have and leaves unavailable volume and difficulty blank.
 
 ## Example prompts
 
@@ -159,8 +160,7 @@ Some skills include scripts for deterministic or higher-volume work:
 | Tool | Location | Purpose |
 | --- | --- | --- |
 | AEO crawler | [`audit-website-aeo/scripts/aeo-audit.mjs`](audit-website-aeo/scripts/aeo-audit.mjs) | Zero-dependency Node crawler for 16 foundational AEO checks |
-| Keyword explorer | [`research-keywords/scripts/keyword-explorer.mjs`](research-keywords/scripts/keyword-explorer.mjs) | Autocomplete, PAA, related search, and SERP feature discovery |
-| SERP analyzer | [`research-keywords/scripts/serp-analyzer.mjs`](research-keywords/scripts/serp-analyzer.mjs) | Competitive SERP analysis and AI Overview opportunity detection |
+| Keyword explorer | [`research-keywords/scripts/keyword-explorer.mjs`](research-keywords/scripts/keyword-explorer.mjs) | Public Google autocomplete suggestions without credentials |
 
 Run the eval suite with:
 
@@ -168,7 +168,7 @@ Run the eval suite with:
 npm run test:evals
 ```
 
-The evals currently cover CSV contract validation and deterministic regressions for the AEO crawler.
+The evals cover CSV contract validation, deterministic AEO scoring, and the keyless keyword explorer.
 
 ## Research references
 

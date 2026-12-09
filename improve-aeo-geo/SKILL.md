@@ -14,7 +14,7 @@ The web is shifting from human-first to AI-first discovery. AI agents don't brow
 When invoked on a codebase, follow this exact sequence:
 
 ### Step 1: Baseline
-- If the user has a live URL, get a baseline score first. Run the **`audit-website-aeo`** skill for a local crawl + scored report, or use the hosted [aeo-audit.sh](https://aeo-audit.sh). If an `aeo_audit_report.md` already exists, read it — its prioritized fixes and weakest pages tell you exactly what to fix.
+- If the user has a live URL, get a baseline score first. Run the **`audit-website-aeo`** skill for a local crawl and scored report. If an `aeo_audit_report.md` already exists, read its prioritized fixes and weakest pages.
 - If no URL is available, proceed with a code-level audit.
 
 ### Step 2: Discover the stack
@@ -31,7 +31,7 @@ Run through all checks below. For each failing check, note the file(s) to modify
 Apply changes starting with Priority 1 (blockers), then work down. Make the smallest, most targeted changes needed.
 
 ### Step 5: Verify
-- Re-run the audit (`audit-website-aeo` skill, or [aeo-audit.sh](https://aeo-audit.sh)) and compare against the Step 1 baseline to confirm the score improved
+- Re-run the local audit with the **`audit-website-aeo`** skill at the same crawl scope and compare it with the Step 1 baseline.
 - Target: 80+ overall score (B+ grade or higher)
 
 ---
@@ -537,7 +537,7 @@ After making changes, confirm:
 - [ ] Statistics and named sources cited inline
 - [ ] Authoritative quotations included where relevant
 
-**Target**: 80+ AEO score (B+ grade or higher). Validate at [aeo-audit.sh](https://aeo-audit.sh).
+**Target**: 80+ AEO score (B+ grade or higher). Validate with the bundled crawler and the same content rubric as the baseline.
 
 ---
 

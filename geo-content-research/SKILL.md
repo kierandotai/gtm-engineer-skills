@@ -560,7 +560,7 @@ Record: Does your brand appear? Which pages are cited? What is said?
 - FAQ answer extracted verbatim = snippet optimization is working
 
 ### What to do if not appearing
-- Check that AI bots are not blocked in robots.txt (run aeo-audit.sh if available)
+- Check AI bot access in robots.txt with the bundled `audit-website-aeo` skill when available.
 - Verify structured data is valid (use Google Rich Results Test)
 - Confirm content has been published for at least 2-4 weeks (indexing lag)
 - Check if your data pages have fewer than 250 words — they need substantive content

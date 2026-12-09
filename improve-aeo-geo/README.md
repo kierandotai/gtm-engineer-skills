@@ -1,20 +1,18 @@
 # Improve Website AEO/GEO
 
-[![AEO Audit](../assets/aeo-audit-screenshot.jpeg)](https://aeo-audit.sh/)
-
 The web is no longer read only by humans. AI agents — ChatGPT, Claude, Perplexity, Google AI Overviews — are now how millions of people discover information. These agents don't browse. They extract, parse, and decide in milliseconds whether your content is worth citing.
 
 **If your site isn't optimized for AI, you're invisible to a growing share of your audience.**
 
 This is an agent skill that audits your website's codebase and makes concrete improvements to boost your AEO (AI Engine Optimization) and GEO (Generative Engine Optimization) scores.
 
-**Check your score at [aeo-audit.sh](https://aeo-audit.sh/)** — then use this skill to improve it.
+Start with the local [website audit](../audit-website-aeo/) and use this skill to implement the prioritized fixes.
 
 ---
 
 ## Install
 
-Clone the repo, then symlink or copy `improve-aeo-geo/` into either `~/.codex/skills/` or `~/.claude/skills/`. See the root [README](../README.md) for installation examples.
+Clone the repo, then symlink or copy both `improve-aeo-geo/` and `audit-website-aeo/` into your agent's skill directory. See the root [README](../README.md) for installation examples.
 
 ## Usage
 
@@ -33,7 +31,7 @@ The skill will:
 1. Detect your framework (Next.js, Nuxt, Astro, SvelteKit, WordPress, Hugo, Jekyll, and more)
 2. Audit your code against 16 foundational checks and 6 content quality dimensions
 3. Make targeted code changes in priority order
-4. Recommend verifying your score at [aeo-audit.sh](https://aeo-audit.sh/)
+4. Re-run the local website audit at the same crawl scope and compare the scores
 
 ---
 

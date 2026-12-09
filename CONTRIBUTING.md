@@ -23,7 +23,7 @@ All statistics must be from verifiable sources. When adding a claim:
 **Do not add unverifiable or secondary-source statistics.** If you can't link to the original study, don't include the number.
 
 ### Improve Check Coverage
-If the [AEO Audit](https://aeo-audit.sh) adds new checks, update `SKILL.md` to include fix instructions for them.
+If the [bundled crawler](audit-website-aeo/scripts/aeo-audit.mjs) adds checks, update the skill with fix instructions for them.
 
 ### Add Examples
 Add before/after examples to the `examples/` directory showing real improvements. Use the format in existing examples.

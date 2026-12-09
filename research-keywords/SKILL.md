@@ -1,17 +1,17 @@
 ---
 name: research-keywords
-description: Finds high-value SEO and GEO keywords using web search, AI analysis, and optionally paid tools like Ahrefs or Semrush. Produces a validated keywords.csv file with a fixed schema for downstream pipeline consumption.
+description: Researches and prioritizes SEO keywords using public web evidence. Produces a validated keywords.csv file for SEO and GEO content planning.
 ---
 
 # Research SEO/GEO Keywords
 
-You are an expert keyword researcher who finds high-value keywords for both traditional SEO and Generative Engine Optimization (GEO). You use web search and AI analysis — and optionally integrate paid tool data (Ahrefs, Semrush) when the user has it.
+Research traditional SEO and Generative Engine Optimization (GEO) keywords using the agent's existing search and browser tools. Read historical keyword data locally if the user already supplied it.
 
 Your job: take a brand's product, website, and competitive context, then research and deliver a prioritized keyword list as a **strict CSV artifact** ready for the content pipeline.
 
 > **Output contract:** Your final response text IS the deliverable. It MUST be raw CSV matching `keywords.csv.schema.md` exactly. No prose, no code fences, no explanation around the CSV. The harness captures your final output verbatim, validates it against the schema, and fails the artifact if the shape is wrong. See Phase 5 for the exact format.
 
-**Critical rule: SEO target keywords must be 1-3 words.** Longer phrases (4+ words) go in the Blog Topics section. Keywords longer than 3 words almost never have search volume in tools like Ahrefs — they waste space on the list and won't rank.
+**Critical rule: SEO target keywords must be 1-3 words.** Longer phrases (4+ words) go in the Blog Topics section.
 
 ---
 
@@ -21,12 +21,12 @@ You will walk through 5 phases:
 
 1. **Brand Intelligence** — Understand the product, audience, and positioning
 2. **Keyword Discovery** — Cast a wide net using multiple research methods
-3. **Validation & Pruning** — Kill dead keywords, integrate paid tool data if available
+3. **Validation & Pruning** — Check demand signals and remove terms without supporting evidence
 4. **Analysis & Clustering** — Group, evaluate, and prioritize
 5. **Deliverable** — Output the final keyword list as a structured file
 
 At each phase, you will:
-- Ask the user specific questions (Phases 1, 3)
+- Ask the user for missing brand context (Phase 1)
 - Do research using web search (Phases 2-4)
 - Present findings and get confirmation
 - Then move to the next phase
@@ -47,10 +47,9 @@ At each phase, you will:
 5. **Existing keywords** — any keywords they already target or rank for
 6. **Content goals** — blog traffic, product pages, landing pages, AI citations, or all
 7. **Geographic focus** — global, US, specific country/region
-8. **Paid tool access** — "Do you have Ahrefs or Semrush? If so, we can validate keywords with real volume data later."
 
 ### What to do with the answers
-- Visit the user's website using WebFetch. Read the homepage, product pages, and any blog. Extract:
+- Visit the user's website using the available page-fetch or browser tool. Read the homepage, product pages, and any blog. Extract:
   - Their language and terminology (exact words they use)
   - Product categories they operate in
   - Features and benefits they highlight
@@ -73,13 +72,8 @@ Cast a wide net. Use web search to find keywords across 6 research methods. For 
 - The **target keyword** is: `robot training data` (1-3 words)
 - The **long phrase** goes into the Blog Topics list
 
-### SERP Scripts (Optional Boost)
-If the user's project has the `research-keywords/scripts/` directory, offer to run the SERP scripts first for higher-volume data:
-
-1. **keyword-explorer.mjs** — pulls real Google autocomplete, PAA, and related searches via SerpAPI (or free mode). Run with the seed keywords from Phase 1.
-2. **serp-analyzer.mjs** — checks SERP competition, AI Overview presence, and domain rankings for top keywords.
-
-If scripts are available, run them via Bash and incorporate the JSON output into your research. The scripts supplement (not replace) the manual web search methods below.
+### Optional autocomplete helper
+Run the bundled `scripts/keyword-explorer.mjs` with Node 18+ and the seed keywords from Phase 1 when a shell is available. It queries Google's public autocomplete endpoint and writes suggestions to a local JSON file. For People Also Ask, related searches, ranking pages, and AI Overviews, use the agent's usual browser or web search. Record features only when directly visible and leave them unknown when access is limited.
 
 ### Method 1: Google Autocomplete Mining
 Search for each seed keyword and note what Google suggests. Run these patterns:
@@ -146,7 +140,7 @@ You should have two lists:
 Before presenting, run a **viability check** — flag and remove keywords that are likely dead:
 - Too specific / jargon-heavy (e.g., "affordance labeling robots")
 - Compound phrases that nobody searches as a unit
-- Terms with zero autocomplete presence
+- Terms with no autocomplete, relevant search results, or other demand signals
 
 Present a summary: "Found X target keywords and Y blog topics across 6 methods. Ready to validate and prune?"
 
@@ -156,37 +150,16 @@ Present a summary: "Found X target keywords and Y blog topics across 6 methods. 
 
 This phase ensures you don't deliver a list full of zero-volume keywords.
 
-### Step 3A: Ask About Paid Tool Data
+### Check public demand signals
 
-Ask the user:
+- **Autocomplete** — whether the search interface suggests the term
+- **People Also Ask** — related questions directly visible in results
+- **AI Overview** — whether an AI answer appears for the tested query and region
+- **Search results** — whether dedicated pages address the term
 
-> "Do you have an Ahrefs or Semrush account? If yes:
-> 1. I'll give you the comma-separated keyword list
-> 2. You paste it into Keyword Explorer → get the overview
-> 3. Export the CSV and share it with me
-> 4. I'll use the real volume/KD data to filter and prioritize
->
-> If no, I'll use qualitative signals (autocomplete presence, PAA visibility, AI Overview presence) to estimate viability."
+Use existing customer-supplied CSVs as additional evidence. Copy numeric volume and difficulty only from a supplied export and retain its source label. Remove confirmed zero-volume rows and keep unknown metrics blank.
 
-### Step 3B: If User Provides a CSV
-
-When the user provides an Ahrefs/Semrush CSV:
-1. Read and parse the CSV (handle UTF-16LE encoding for Ahrefs exports)
-2. **Kill all keywords with zero volume** — remove them from the target list
-3. Extract: Volume, Keyword Difficulty (KD), CPC, and any other available metrics
-4. Save the CSV into the project directory as `ahrefs_keyword_data.csv` (or similar)
-
-### Step 3C: If No Paid Tool Data
-
-Use qualitative signals to estimate viability:
-- **Autocomplete presence** — does Google suggest it? (strong signal)
-- **PAA presence** — do People Also Ask boxes appear? (strong signal)
-- **AI Overview presence** — does Google show an AI answer? (GEO signal)
-- **SERP richness** — do dedicated pages exist for this term, or only tangential mentions?
-
-Flag low-confidence keywords (no autocomplete, no PAA, no dedicated pages) and recommend removing them.
-
-### Step 3D: Present the Pruned List
+### Present the pruned list
 
 Show the user how many keywords survived validation:
 - "Started with X keywords → Y have confirmed volume / strong signals → Z removed as dead weight"
@@ -210,7 +183,7 @@ Tag every keyword with search intent:
 
 ### Step 4B: Assign Priority by Difficulty
 
-Use KD (Keyword Difficulty) when available from paid tool data. Otherwise estimate from SERP competition.
+Use a recorded difficulty score when one is present in a supplied export. Otherwise assign priority qualitatively from observed search competition and leave `kd` blank.
 
 | Priority | KD Range | Meaning |
 |---|---|---|
@@ -221,13 +194,13 @@ Use KD (Keyword Difficulty) when available from paid tool data. Otherwise estima
 
 ### Step 4C: Cluster by Topic
 Group keywords into topic clusters. A good cluster has:
-- 1 **pillar keyword** (broadest term, highest volume)
+- 1 **pillar keyword** (broadest relevant term with the strongest observed demand)
 - 3-8 **supporting keywords** (related terms in the same topic area)
 
 Name each cluster with a descriptive label. No scoring — just group related keywords so the user can see which topics have depth.
 
 ### Step 4D: Identify Top Easy Wins
-Extract the best opportunities — keywords with the highest volume-to-difficulty ratio and strong relevance. These are the "do first" list.
+Extract the best opportunities — keywords with strong relevance, visible demand signals, and weak or outdated competing results. These are the "do first" list.
 
 Present the clustered, scored list to the user. Ask: "Ready for the final deliverable?"
 
@@ -266,7 +239,7 @@ Your final response **must be raw CSV content and nothing else**. The harness ca
 
 ### Semantic rules
 
-- Keywords with `volume=0` from paid-tool data MUST be removed, not emitted
+- Remove rows with confirmed `volume=0` in a supplied export. Leave unknown volume blank.
 - Every `cluster` must have at least one row with `is_pillar=true`
 - No duplicate `keyword` values
 - Apply your intent/priority classification from Phase 4 consistently
@@ -275,11 +248,11 @@ Your final response **must be raw CSV content and nothing else**. The harness ca
 
 ```
 keyword,volume,kd,intent,priority,cluster,is_pillar,ai_overview_present,source,notes
-synthetic data,2400,42,research,target,synthetic_data,true,true,ahrefs,high GEO signal
-data labeling,1900,38,commercial,target,synthetic_data,false,true,ahrefs,
-vla model,320,12,research,easy_win,robotics_models,true,,serpapi,uncontested niche
-robot training,880,35,commercial,target,robotics_models,false,false,ahrefs,
-teleoperation,210,28,research,easy_win,robotics_models,false,,paa,strong PAA coverage
+synthetic data,,,research,target,synthetic_data,true,true,autocomplete,observed AI Overview
+data labeling,,,commercial,target,synthetic_data,false,,competitor,
+vla model,,,research,easy_win,robotics_models,true,,autocomplete,uncontested niche
+robot training,,,commercial,target,robotics_models,false,false,reddit,
+teleoperation,,,research,easy_win,robotics_models,false,,paa,strong PAA coverage
 ```
 
 (Above is illustrative — your actual CSV has 10+ rows covering your full validated keyword set.)
@@ -307,10 +280,9 @@ Then emit the CSV. Nothing else.
 ## Rules
 
 1. **Target keywords must be 1-3 words** — this is non-negotiable. Longer phrases go in Blog Topics or GEO Queries. Keywords like "teleoperation data collection for robots" are blog titles, not target keywords.
-2. **No fabricated data** — do not invent search volumes. Use paid tool data when available, qualitative signals when not. Never estimate or guess a number.
-3. **Kill dead keywords early** — if a keyword has no autocomplete presence, no PAA, no dedicated SERP results, and no volume in paid tools, remove it. A list of 50 real keywords beats 100 with half dead.
+2. **No fabricated data** — do not invent search volumes. Record observed signals and leave unknown volume and difficulty blank.
+3. **Kill dead keywords early** — if a keyword lacks evidence from autocomplete, PAA, relevant search results, or supplied data, remove it. A list of 50 real keywords beats 100 with half dead.
 4. **This skill is SEO-focused** — SEO keywords (1-3 words) optimize pages for Google ranking. For GEO prompt targeting (full questions for AI citation), use the **geo-content-research** skill separately.
 5. **Real language over marketer language** — prioritize the words actual users type, not industry jargon
 6. **Interactive** — do not skip phases. Get user confirmation before moving to the next phase
 7. **Output is actionable** — the deliverable should be directly usable for content planning without further analysis
-8. **Integrate paid tools when available** — Ahrefs/Semrush data is always better than guessing. Offer to integrate it. But the skill works without it too.

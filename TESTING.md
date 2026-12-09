@@ -155,7 +155,7 @@ For `improve-aeo-geo` and `build-resource-pages`, verify:
 - The skill correctly identifies the framework before making changes
 - Changes are targeted — no files modified outside the described scope
 - The modified site still builds (`npm run build` or equivalent)
-- If testing against a scored site, run [aeo-audit.sh](https://aeo-audit.sh) before and after to confirm the score improves
+- If testing against a scored site, run the [local website audit](audit-website-aeo/) before and after at the same crawl scope.
 
 ---
 
@@ -169,7 +169,7 @@ Before opening a PR, confirm each item for the skill(s) you changed:
 - [ ] No fabricated data — every statistic has a named source with a year
 - [ ] CSV outputs pass schema validation (if applicable)
 - [ ] Code modification skills leave the target project buildable
-- [ ] New framework patterns tested against [aeo-audit.sh](https://aeo-audit.sh) and score improves
+- [ ] New framework patterns verified with a before-and-after local website audit.
 - [ ] New research added to the Research References table in `SKILL.md` with a link to the primary source
 - [ ] Example files (if added) match the format of existing examples in `examples/`
 
